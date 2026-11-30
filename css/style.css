@@ -2968,3 +2968,431 @@ select {
   }
 
 }
+
+
+/* ============================================================
+   JUSTIFIED GALLERIES  (photographs are never cropped)
+
+   Each item gets --r = width / height of the photograph (set by
+   js/main.js). Rows fill the full width and keep every ratio.
+   Change --row-h to make rows taller or shorter.
+   ============================================================ */
+
+.justified {
+
+  --row-h: 260px;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  background: transparent;
+}
+
+
+/* stops the last, partly filled row from stretching */
+
+.justified::after {
+
+  content: "";
+
+  flex-grow: 1000000;
+}
+
+
+.justified > .jitem {
+
+  --r: 1;
+
+  position: relative;
+
+  display: block;
+
+  min-width: 0;
+
+  aspect-ratio: auto;
+
+  flex-grow: calc(var(--r) * 100);
+
+  flex-basis: calc(var(--r) * var(--row-h));
+
+  overflow: hidden;
+
+  background: #282a25;
+
+  text-decoration: none;
+}
+
+
+.justified > .jitem::before {
+
+  content: "";
+
+  display: block;
+
+  padding-top: calc(100% / var(--r));
+}
+
+
+.justified > .jitem > img {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+}
+
+
+.selected-grid.justified {
+  --row-h: 380px;
+}
+
+
+.archive-grid.justified {
+  --row-h: 300px;
+}
+
+
+@media (max-width: 950px) {
+
+  .justified { --row-h: 220px; }
+
+  .selected-grid.justified { --row-h: 300px; }
+
+  .archive-grid.justified { --row-h: 240px; }
+
+}
+
+
+@media (max-width: 760px) {
+
+  .justified { --row-h: 180px; }
+
+  .selected-grid.justified { --row-h: 240px; }
+
+  .archive-grid.justified { --row-h: 200px; }
+
+}
+
+
+@media (max-width: 520px) {
+
+  .justified { --row-h: 115px; }
+
+  .selected-grid.justified { --row-h: 220px; }
+
+  .archive-grid.justified { --row-h: 170px; }
+
+}
+
+
+.justified > .jitem:focus-visible {
+
+  outline: 2px solid var(--ink);
+
+  outline-offset: 2px;
+}
+
+
+.filter:focus-visible,
+.pagination a:focus-visible {
+
+  outline: 2px solid var(--ink);
+
+  outline-offset: 2px;
+}
+
+
+/* ============================================================
+   LIGHTBOX VIEWER
+
+   --lb-max-h / --lb-max-w control how large a photograph may
+   appear. Photographs are shown whole, never cropped.
+   ============================================================ */
+
+html.lb-open {
+  overflow: hidden;
+}
+
+
+.lightbox {
+
+  --lb-max-h: min(78vh, calc(100vh - 150px));
+
+  --lb-max-w: 1200px;
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1000;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background: #0d0e0c;
+
+  color: var(--white);
+}
+
+
+.lightbox[hidden] {
+  display: none;
+}
+
+
+.lb-stage {
+
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  margin: 0;
+
+  padding: 64px 88px 8px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+}
+
+
+.lb-img {
+
+  --r: 1.5;
+
+  display: block;
+
+  aspect-ratio: var(--r);
+
+  width:
+    min(
+      100%,
+      var(--lb-max-w),
+      calc(var(--lb-max-h) * var(--r))
+    );
+
+  height: auto;
+
+  object-fit: contain;
+
+  transition: opacity 0.2s ease;
+}
+
+
+.lb-img.is-loading {
+  opacity: 0.35;
+}
+
+
+.lb-close,
+.lb-nav {
+
+  position: absolute;
+
+  z-index: 2;
+
+  appearance: none;
+
+  width: 44px;
+
+  height: 44px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+
+  border-radius: 50%;
+
+  background: rgba(13, 14, 12, 0.6);
+
+  color: var(--white);
+
+  font-size: 22px;
+
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+
+.lb-close {
+
+  top: 14px;
+
+  right: 14px;
+}
+
+
+.lb-nav {
+
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+
+.lb-prev { left: 18px; }
+
+.lb-next { right: 18px; }
+
+
+.lb-close:hover,
+.lb-nav:hover {
+
+  background: rgba(255, 255, 255, 0.14);
+
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+
+.lb-nav:disabled {
+
+  opacity: 0.25;
+
+  cursor: default;
+
+  pointer-events: none;
+}
+
+
+.lb-close:focus-visible,
+.lb-nav:focus-visible {
+
+  outline: 2px solid var(--white);
+
+  outline-offset: 2px;
+}
+
+
+.lb-caption {
+
+  flex: 0 0 auto;
+
+  display: flex;
+
+  align-items: baseline;
+
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding: 14px 88px 22px;
+}
+
+
+.lb-info {
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: baseline;
+
+  gap: 6px 16px;
+}
+
+
+.lb-category {
+
+  color: rgba(255, 255, 255, 0.6);
+
+  font-size: 11px;
+
+  letter-spacing: 0.18em;
+
+  text-transform: uppercase;
+}
+
+
+.lb-title {
+
+  font-family: var(--serif);
+
+  font-size: 20px;
+
+  font-weight: 400;
+}
+
+
+.lb-location {
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: 12px;
+}
+
+
+.lb-meta {
+
+  flex: 0 0 auto;
+
+  display: flex;
+
+  gap: 18px;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  font-size: 11px;
+
+  letter-spacing: 0.1em;
+}
+
+
+@media (max-width: 760px) {
+
+  .lb-stage {
+    padding: 56px 10px 4px;
+  }
+
+  .lb-caption {
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 10px 16px 18px;
+  }
+
+}
+
+
+/* touch screens: swipe instead of arrow buttons */
+
+@media (hover: none) and (pointer: coarse) {
+
+  .lb-nav {
+    display: none;
+  }
+
+}
+
+
+@media print {
+
+  .lightbox {
+    display: none;
+  }
+
+}

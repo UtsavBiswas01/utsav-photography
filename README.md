@@ -40,6 +40,15 @@ shows the first 4 photographs marked `featured: true` and up to 6 activities.
 If you skip step 3, the site falls back to the original file path, which works
 but is slow, so always run the script.
 
+## Photo viewer and galleries
+
+- Galleries use justified rows: every photograph keeps its own proportions and is never cropped.
+  Row height is the `--row-h` value in `css/style.css` (section "JUSTIFIED GALLERIES").
+- Clicking a photograph opens a lightbox (arrow keys, Esc, swipe on touch screens).
+  The maximum size of the photograph is `--lb-max-h` / `--lb-max-w` (section "LIGHTBOX VIEWER").
+- Every photograph has a direct link, for example
+  `portfolio.html?category=Birds#birds-03`, where `birds-03` is its `id` in `data/photos.js`.
+
 ## Photography folders
 
 ```text
