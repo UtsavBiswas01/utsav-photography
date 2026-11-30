@@ -49,11 +49,11 @@
   const manifest = window.imageManifest || {};
 
   const SIZES = {
-    selected: "(max-width: 760px) 100vw, 780px",
+    selected: "(max-width: 760px) 100vw, min(55vw, 700px)",
     activityHome: "250px",
-    photoCard: "(max-width: 760px) 50vw, (max-width: 950px) 33vw, 310px",
+    photoCard: "(max-width: 760px) 50vw, 340px",
     activityArchive: "(max-width: 760px) 50vw, 230px",
-    viewer: "(max-width: 760px) 100vw, 800px"
+    lightbox: "(max-width: 760px) 100vw, 92vw"
   };
 
   function imageData(file) {
@@ -70,6 +70,21 @@
       width: entry.a[0],
       height: entry.a[1]
     };
+  }
+
+  // width / height of the photograph, used so galleries never crop
+  function ratioOf(file) {
+    const entry = manifest[file];
+    return entry && entry.a && entry.a[1] ? +(entry.a[0] / entry.a[1]).toFixed(4) : 1.5;
+  }
+
+  function preload(file, sizes) {
+    const d = imageData(file);
+    if (!d) return;
+    const image = new Image();
+    image.sizes = sizes || SIZES.lightbox;
+    image.srcset = d.srcset;
+    image.src = d.src;
   }
 
   function imgTag(file, opts) {
@@ -107,6 +122,8 @@
   // Static <img data-photo="original/path.jpg" data-sizes="..."> in the HTML pages
   document.querySelectorAll("img[data-photo]").forEach((img) => {
     setImage(img, img.dataset.photo, img.dataset.sizes || "");
+    const item = img.closest(".jitem");
+    if (item) item.style.setProperty("--r", ratioOf(img.dataset.photo));
   });
 
 
@@ -124,17 +141,14 @@
 
     featured.forEach((photo, index) => {
 
-      const sizeClass =
-        index === 0 ? "selected-large" :
-        index === 1 ? "selected-small" :
-        "selected-extra";
-
       const link = document.createElement("a");
 
-      link.className = sizeClass;
+      link.className = "jitem";
+
+      link.style.setProperty("--r", ratioOf(photo.file));
 
       link.href =
-        `portfolio.html?category=${encodeURIComponent(photo.category)}&photo=${encodeURIComponent(photoId(photo, index))}`;
+        `portfolio.html?category=${encodeURIComponent(photo.category)}#${encodeURIComponent(photoId(photo, photoData.indexOf(photo)))}`;
 
       link.innerHTML = `
         ${imgTag(photo.file, { alt: photo.title, sizes: SIZES.selected, loading: index < 2 ? "eager" : "lazy" })}
@@ -213,6 +227,8 @@
 
   /* ==========================================================
      PORTFOLIO ARCHIVE
+     Justified rows (no cropping) + lightbox viewer.
+     Photo links look like  portfolio.html?category=Birds#birds-03
      ========================================================== */
 
   const gallery = document.getElementById("gallery");
@@ -222,80 +238,41 @@
     const filters = document.getElementById("filters");
     const count = document.getElementById("archive-count");
     const title = document.getElementById("archive-title");
-    const description = document.getElementById("archive-description");
-    const featuredPhoto = document.getElementById("featured-photo");
-    const photoCategory = document.getElementById("photo-category");
-    const photoTitle = document.getElementById("photo-title");
-    const photoLocation = document.getElementById("photo-location");
-    const previous = document.getElementById("previous-photo");
-    const next = document.getElementById("next-photo");
     const gridTitle = document.getElementById("grid-title");
     const pageLabel = document.getElementById("page-label");
     const pagination = document.getElementById("pagination");
 
     const params = new URLSearchParams(window.location.search);
 
-    let requestedCategory = params.get("category") || "All";
-    let requestedPhoto = params.get("photo") || "";
-
-    let requestedPage =
-      parseInt(params.get("page") || "1", 10);
-
-    if (
-      !Number.isFinite(requestedPage) ||
-      requestedPage < 1
-    ) {
-      requestedPage = 1;
-    }
-
-
     const categories = [
       "All",
-      ...new Set(
-        photoData
-          .map(photo => photo.category)
-          .filter(Boolean)
-      )
+      ...new Set(photoData.map((photo) => photo.category).filter(Boolean))
     ];
 
+    let requestedCategory = params.get("category") || "All";
 
     if (!categories.includes(requestedCategory)) {
       requestedCategory = "All";
     }
 
+    let requestedPage = parseInt(params.get("page") || "1", 10);
 
-    function photosForCategory(category) {
-
-      return category === "All"
-        ? photoData
-        : photoData.filter(
-            photo => photo.category === category
-          );
-
+    if (!Number.isFinite(requestedPage) || requestedPage < 1) {
+      requestedPage = 1;
     }
 
+    const filtered = requestedCategory === "All"
+      ? photoData
+      : photoData.filter((photo) => photo.category === requestedCategory);
 
-    function makeUrl(category, photo, page) {
+    const idOf = (photo) => photoId(photo, photoData.indexOf(photo));
+
+    function pageUrl(category, page) {
 
       const query = new URLSearchParams();
 
-      if (
-        category &&
-        category !== "All"
-      ) {
+      if (category && category !== "All") {
         query.set("category", category);
-      }
-
-      if (photo) {
-
-        query.set(
-          "photo",
-          photoId(
-            photo,
-            photoData.indexOf(photo)
-          )
-        );
-
       }
 
       if (page && page > 1) {
@@ -304,187 +281,147 @@
 
       const queryString = query.toString();
 
-      return `portfolio.html${
-        queryString ? `?${queryString}` : ""
-      }`;
+      return `portfolio.html${queryString ? `?${queryString}` : ""}`;
 
     }
 
 
-    function setActiveFilter(category) {
+    /* ---------- filters ---------- */
 
-      document
-        .querySelectorAll(".filter")
-        .forEach(button => {
+    categories.forEach((category) => {
 
-          button.classList.toggle(
-            "active",
-            button.dataset.category === category
-          );
+      const button = document.createElement("button");
 
-        });
+      button.type = "button";
+      button.className =
+        "filter" + (category === requestedCategory ? " active" : "");
+      button.dataset.category = category;
+      button.textContent = category;
 
-    }
-
-
-    function renderFilters() {
-
-      filters.innerHTML = "";
-
-      categories.forEach(category => {
-
-        const button =
-          document.createElement("button");
-
-        button.type = "button";
-
-        button.className =
-          "filter" +
-          (
-            category === requestedCategory
-              ? " active"
-              : ""
-          );
-
-        button.dataset.category = category;
-
-        button.textContent = category;
-
-        button.addEventListener(
-          "click",
-          () => {
-
-            const url =
-              category === "All"
-                ? "portfolio.html"
-                : `portfolio.html?category=${encodeURIComponent(category)}`;
-
-            window.location.href = url;
-
-          }
-        );
-
-        filters.appendChild(button);
-
+      button.addEventListener("click", () => {
+        window.location.href = pageUrl(category, 1);
       });
 
+      filters.appendChild(button);
+
+    });
+
+
+    /* ---------- grid + pagination ---------- */
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+    requestedPage = Math.min(requestedPage, totalPages);
+
+    const pageStart = (requestedPage - 1) * PAGE_SIZE;
+    const pagePhotos = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
+    title.textContent =
+      requestedCategory === "All" ? "Portfolio" : requestedCategory;
+
+    gridTitle.textContent =
+      requestedCategory === "All" ? "Photographs" : requestedCategory;
+
+    count.textContent = `${total} photograph${total === 1 ? "" : "s"}`;
+
+    pageLabel.textContent = total
+      ? `Page ${requestedPage} of ${totalPages}`
+      : "No photographs";
+
+    gallery.innerHTML = "";
+
+    pagePhotos.forEach((photo, pageIndex) => {
+
+      const link = document.createElement("a");
+
+      link.className = "photo-card jitem";
+      link.href = `#${encodeURIComponent(idOf(photo))}`;
+      link.dataset.index = String(pageStart + pageIndex);
+      link.style.setProperty("--r", ratioOf(photo.file));
+
+      link.setAttribute(
+        "aria-label",
+        `View photograph: ${photo.title || photo.category || "Nature photograph"}`
+      );
+
+      link.innerHTML = `
+        ${imgTag(photo.file, {
+          alt: photo.title || photo.category || "Nature photograph",
+          sizes: SIZES.photoCard,
+          loading: "lazy"
+        })}
+
+        <span class="photo-card-caption">
+          <strong>${escapeHtml(photo.title || "")}</strong>
+          <br>
+          <small>${escapeHtml(photo.location || "")}</small>
+        </span>
+      `;
+
+      gallery.appendChild(link);
+
+    });
+
+    if (pagePhotos.length === 0) {
+
+      gallery.innerHTML = `
+        <div class="archive-empty">
+          No photographs have been added to this category yet.
+        </div>
+      `;
+
     }
 
-
-    function findPhotoById(id) {
-
-      if (!id) return null;
-
-      return photoData.find(
-        (photo, index) =>
-          photoId(photo, index) === id
-      ) || null;
-
-    }
-
-
-    function renderPagination(
-      totalPages,
-      currentPage
-    ) {
+    (function renderPagination() {
 
       pagination.innerHTML = "";
 
       if (totalPages <= 1) return;
 
+      const add = (label, page, active) => {
 
-      const addPage =
-        (
-          label,
-          page,
-          active = false
-        ) => {
+        const link = document.createElement("a");
 
-          const link =
-            document.createElement("a");
+        link.href = pageUrl(requestedCategory, page);
+        link.textContent = label;
 
-          link.href =
-            makeUrl(
-              requestedCategory,
-              null,
-              page
-            );
+        if (active) link.className = "active";
 
-          link.textContent = label;
+        pagination.appendChild(link);
 
-          if (active) {
-            link.className = "active";
-          }
+      };
 
-          pagination.appendChild(link);
-
-        };
-
-
-      if (currentPage > 1) {
-        addPage("←", currentPage - 1);
-      }
-
+      if (requestedPage > 1) add("←", requestedPage - 1);
 
       const pages = [];
 
-
       if (totalPages <= 7) {
 
-        for (
-          let i = 1;
-          i <= totalPages;
-          i++
-        ) {
-          pages.push(i);
-        }
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
 
       } else {
 
         pages.push(1);
 
-        if (currentPage > 4) {
-          pages.push("…");
-        }
+        if (requestedPage > 4) pages.push("…");
 
-        const start =
-          Math.max(
-            2,
-            currentPage - 2
-          );
+        const start = Math.max(2, requestedPage - 2);
+        const end = Math.min(totalPages - 1, requestedPage + 2);
 
-        const end =
-          Math.min(
-            totalPages - 1,
-            currentPage + 2
-          );
+        for (let i = start; i <= end; i++) pages.push(i);
 
-        for (
-          let i = start;
-          i <= end;
-          i++
-        ) {
-          pages.push(i);
-        }
-
-        if (
-          currentPage <
-          totalPages - 3
-        ) {
-          pages.push("…");
-        }
+        if (requestedPage < totalPages - 3) pages.push("…");
 
         pages.push(totalPages);
 
       }
 
-
-      pages.forEach(page => {
+      pages.forEach((page) => {
 
         if (page === "…") {
 
-          const span =
-            document.createElement("span");
+          const span = document.createElement("span");
 
           span.className = "ellipsis";
           span.textContent = "…";
@@ -493,340 +430,295 @@
 
         } else {
 
-          addPage(
-            String(page),
-            page,
-            page === currentPage
-          );
+          add(String(page), page, page === requestedPage);
 
         }
 
       });
 
+      if (requestedPage < totalPages) add("→", requestedPage + 1);
 
-      if (currentPage < totalPages) {
-        addPage(
-          "→",
-          currentPage + 1
+    })();
+
+
+    /* ---------- lightbox ---------- */
+
+    const lightbox = document.createElement("div");
+
+    lightbox.className = "lightbox";
+    lightbox.hidden = true;
+    lightbox.setAttribute("role", "dialog");
+    lightbox.setAttribute("aria-modal", "true");
+    lightbox.setAttribute("aria-label", "Photograph viewer");
+
+    lightbox.innerHTML = `
+      <button type="button" class="lb-close" aria-label="Close viewer">&times;</button>
+      <button type="button" class="lb-nav lb-prev" aria-label="Previous photograph">&larr;</button>
+      <button type="button" class="lb-nav lb-next" aria-label="Next photograph">&rarr;</button>
+
+      <figure class="lb-stage">
+        <img class="lb-img" alt="">
+      </figure>
+
+      <div class="lb-caption">
+        <div class="lb-info">
+          <span class="lb-category"></span>
+          <strong class="lb-title"></strong>
+          <span class="lb-location"></span>
+        </div>
+        <div class="lb-meta">
+          <span class="lb-credit">&copy; Utsav Biswas</span>
+          <span class="lb-count"></span>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(lightbox);
+
+    const lb = {
+      img: lightbox.querySelector(".lb-img"),
+      close: lightbox.querySelector(".lb-close"),
+      prev: lightbox.querySelector(".lb-prev"),
+      next: lightbox.querySelector(".lb-next"),
+      category: lightbox.querySelector(".lb-category"),
+      title: lightbox.querySelector(".lb-title"),
+      location: lightbox.querySelector(".lb-location"),
+      count: lightbox.querySelector(".lb-count")
+    };
+
+    let current = -1;
+    let opener = null;
+    let pushed = false;
+
+    function show(index) {
+
+      const photo = filtered[index];
+
+      if (!photo) return;
+
+      current = index;
+
+      lb.img.classList.add("is-loading");
+      lb.img.onload = lb.img.onerror = () => lb.img.classList.remove("is-loading");
+
+      lb.img.style.setProperty("--r", ratioOf(photo.file));
+      setImage(lb.img, photo.file, SIZES.lightbox);
+      lb.img.alt = photo.title || photo.category || "Nature photograph";
+
+      lb.category.textContent = photo.category || "";
+      lb.title.textContent = photo.title || "";
+      lb.location.textContent = photo.location || "";
+      lb.count.textContent = `${index + 1} / ${filtered.length}`;
+
+      lb.prev.disabled = index === 0;
+      lb.next.disabled = index === filtered.length - 1;
+
+      [index - 1, index + 1].forEach((i) => {
+        if (filtered[i]) preload(filtered[i].file);
+      });
+
+    }
+
+    function reveal(index) {
+
+      show(index);
+
+      if (lightbox.hidden) {
+        lightbox.hidden = false;
+        document.documentElement.classList.add("lb-open");
+        lb.close.focus();
+      }
+
+    }
+
+    function hide() {
+
+      if (lightbox.hidden) return;
+
+      lightbox.hidden = true;
+      document.documentElement.classList.remove("lb-open");
+      current = -1;
+
+      if (opener && document.contains(opener)) opener.focus();
+
+      opener = null;
+
+    }
+
+    function openPhoto(index, trigger) {
+
+      opener = trigger || null;
+
+      history.pushState(null, "", `#${encodeURIComponent(idOf(filtered[index]))}`);
+      pushed = true;
+
+      reveal(index);
+
+    }
+
+    function closeViewer() {
+
+      if (lightbox.hidden) return;
+
+      if (pushed) {
+
+        pushed = false;
+        hide();
+        history.back();
+
+      } else {
+
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        hide();
+
+      }
+
+    }
+
+    function step(delta) {
+
+      const index = current + delta;
+
+      if (index < 0 || index >= filtered.length) return;
+
+      show(index);
+
+      history.replaceState(null, "", `#${encodeURIComponent(idOf(filtered[index]))}`);
+
+    }
+
+    function syncFromHash() {
+
+      const id = decodeURIComponent(window.location.hash.slice(1));
+
+      if (!id) {
+        hide();
+        return;
+      }
+
+      const index = filtered.findIndex((photo) => idOf(photo) === id);
+
+      if (index !== -1) {
+        reveal(index);
+        return;
+      }
+
+      // Photo belongs to another category: reload that category's page.
+      const photo = photoData.find((item) => idOf(item) === id);
+
+      if (photo) {
+        window.location.replace(
+          `${pageUrl(photo.category, 1)}#${encodeURIComponent(id)}`
         );
       }
 
     }
 
+    gallery.addEventListener("click", (event) => {
 
-    function renderArchive() {
+      const link = event.target.closest("a.photo-card");
 
-      const filtered =
-        photosForCategory(
-          requestedCategory
-        );
+      if (!link) return;
 
-      const total = filtered.length;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
 
-      const totalPages =
-        Math.max(
-          1,
-          Math.ceil(
-            total / PAGE_SIZE
-          )
-        );
+      event.preventDefault();
 
+      openPhoto(Number(link.dataset.index), link);
 
-      requestedPage =
-        Math.min(
-          requestedPage,
-          totalPages
-        );
+    });
 
+    lb.close.addEventListener("click", closeViewer);
+    lb.prev.addEventListener("click", () => step(-1));
+    lb.next.addEventListener("click", () => step(1));
 
-      const pageStart =
-        (requestedPage - 1) *
-        PAGE_SIZE;
-
-
-      const pagePhotos =
-        filtered.slice(
-          pageStart,
-          pageStart + PAGE_SIZE
-        );
-
-
-      const requestedSelected =
-        findPhotoById(
-          requestedPhoto
-        );
-
-
-      const selected =
-        requestedSelected &&
-        (
-          requestedCategory === "All" ||
-          requestedSelected.category ===
-            requestedCategory
-        )
-          ? requestedSelected
-          : pagePhotos[0] ||
-            filtered[0] ||
-            null;
-
-
-      if (requestedCategory === "All") {
-
-        title.textContent =
-          "Portfolio";
-
-        gridTitle.textContent =
-          "Photographs";
-
-      } else {
-
-        title.textContent =
-          requestedCategory;
-
-        gridTitle.textContent =
-          requestedCategory;
-
-      }
-
-
-      description.textContent =
-        "A growing collection of photographs from the field. Browse by subject; the archive will become more detailed as it grows.";
-
-
-      count.textContent =
-        `${total} photograph${
-          total === 1
-            ? ""
-            : "s"
-        }`;
-
-
-      pageLabel.textContent =
-        total
-          ? `Page ${requestedPage} of ${totalPages}`
-          : "No photographs";
-
-
-      if (selected) {
-
-        setImage(
-          featuredPhoto,
-          selected.file,
-          SIZES.viewer
-        );
-
-        featuredPhoto.alt =
-          selected.title ||
-          selected.category ||
-          "Nature photograph";
-
-
-        photoCategory.textContent =
-          selected.category || "";
-
-
-        photoTitle.textContent =
-          selected.title || "";
-
-
-        photoLocation.textContent =
-          selected.location || "";
-
-
-        const selectedIndex =
-          filtered.indexOf(
-            selected
-          );
-
-
-        if (selectedIndex > 0) {
-
-          previous.classList.remove(
-            "disabled"
-          );
-
-          previous.href =
-            makeUrl(
-              requestedCategory,
-              filtered[
-                selectedIndex - 1
-              ],
-              Math.floor(
-                (selectedIndex - 1) /
-                PAGE_SIZE
-              ) + 1
-            );
-
-        } else {
-
-          previous.classList.add(
-            "disabled"
-          );
-
-          previous.removeAttribute(
-            "href"
-          );
-
-        }
-
-
-        if (
-          selectedIndex <
-          filtered.length - 1
-        ) {
-
-          next.classList.remove(
-            "disabled"
-          );
-
-          next.href =
-            makeUrl(
-              requestedCategory,
-              filtered[
-                selectedIndex + 1
-              ],
-              Math.floor(
-                (selectedIndex + 1) /
-                PAGE_SIZE
-              ) + 1
-            );
-
-        } else {
-
-          next.classList.add(
-            "disabled"
-          );
-
-          next.removeAttribute(
-            "href"
-          );
-
-        }
-
-      } else {
-
-        featuredPhoto.removeAttribute(
-          "src"
-        );
-
-        featuredPhoto.removeAttribute(
-          "srcset"
-        );
-
-        featuredPhoto.alt = "";
-
-        photoCategory.textContent = "";
-
-        photoTitle.textContent =
-          "No photographs yet";
-
-        photoLocation.textContent =
-          "Add photographs to data/photos.js to populate the archive.";
-
-        previous.classList.add(
-          "disabled"
-        );
-
-        next.classList.add(
-          "disabled"
-        );
-
-        previous.removeAttribute(
-          "href"
-        );
-
-        next.removeAttribute(
-          "href"
-        );
-
-      }
-
-
-      gallery.innerHTML = "";
-
-
-      pagePhotos.forEach(
-        (photo, pageIndex) => {
-
-          const absoluteIndex =
-            pageStart +
-            pageIndex;
-
-
-          const link =
-            document.createElement("a");
-
-          link.className =
-            "photo-card";
-
-
-          link.href =
-            makeUrl(
-              requestedCategory,
-              photo,
-              Math.floor(
-                absoluteIndex /
-                PAGE_SIZE
-              ) + 1
-            );
-
-
-          link.innerHTML = `
-            ${imgTag(photo.file, { alt: photo.title || photo.category || "Nature photograph", sizes: SIZES.photoCard, loading: "lazy" })}
-
-            <span class="photo-card-caption">
-
-              <strong>
-                ${escapeHtml(
-                  photo.title || ""
-                )}
-              </strong>
-
-              <br>
-
-              <small>
-                ${escapeHtml(
-                  photo.location || ""
-                )}
-              </small>
-
-            </span>
-          `;
-
-
-          gallery.appendChild(link);
-
-        }
-      );
-
-
+    lightbox.addEventListener("click", (event) => {
       if (
-        pagePhotos.length === 0
+        event.target === lightbox ||
+        event.target.classList.contains("lb-stage")
       ) {
+        closeViewer();
+      }
+    });
 
-        gallery.innerHTML = `
-          <div class="archive-empty">
-            No photographs have been added to this category yet.
-          </div>
-        `;
+    document.addEventListener("keydown", (event) => {
+
+      if (lightbox.hidden) return;
+
+      if (event.key === "Escape") {
+
+        event.preventDefault();
+        closeViewer();
+
+      } else if (event.key === "ArrowLeft") {
+
+        event.preventDefault();
+        step(-1);
+
+      } else if (event.key === "ArrowRight") {
+
+        event.preventDefault();
+        step(1);
+
+      } else if (event.key === "Tab") {
+
+        const focusable = [lb.close, lb.prev, lb.next].filter((el) => !el.disabled);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        } else if (!focusable.includes(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        }
 
       }
 
+    });
 
-      renderPagination(
-        totalPages,
-        requestedPage
+    let touchX = 0;
+    let touchY = 0;
+
+    lightbox.addEventListener("touchstart", (event) => {
+      touchX = event.changedTouches[0].clientX;
+      touchY = event.changedTouches[0].clientY;
+    }, { passive: true });
+
+    lightbox.addEventListener("touchend", (event) => {
+
+      const dx = event.changedTouches[0].clientX - touchX;
+      const dy = event.changedTouches[0].clientY - touchY;
+
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        step(dx < 0 ? 1 : -1);
+      }
+
+    }, { passive: true });
+
+    window.addEventListener("popstate", () => {
+      pushed = false;
+      syncFromHash();
+    });
+
+    // Older links used ?photo=birds-03 — turn them into #birds-03.
+    const legacyPhoto = params.get("photo");
+
+    if (legacyPhoto && !window.location.hash) {
+      params.delete("photo");
+      const rest = params.toString();
+      history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${rest ? `?${rest}` : ""}#${encodeURIComponent(legacyPhoto)}`
       );
-
-      setActiveFilter(
-        requestedCategory
-      );
-
     }
 
-
-    renderFilters();
-    renderArchive();
+    syncFromHash();
 
   }
 
