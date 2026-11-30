@@ -16,6 +16,11 @@
   <title>Utsav Biswas — Nature Photography</title>
 
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Preload the hero image (sizes must match the breakpoints in style.css) -->
+  <link rel="preload" as="image" href="images/hero-1200.webp" type="image/webp" media="(max-width: 760px)">
+  <link rel="preload" as="image" href="images/hero-1800.webp" type="image/webp" media="(min-width: 761px) and (max-width: 1399px)">
+  <link rel="preload" as="image" href="images/hero-2800.webp" type="image/webp" media="(min-width: 1400px)">
 </head>
 
 <body>
@@ -128,7 +133,7 @@
         These photographs are selected MANUALLY in
         data/photos.js by setting featured: true.
 
-        The homepage displays up to 8 featured photographs.
+        The homepage displays the first 4 featured photographs.
         Featured photographs remain in their normal category
         archive as well.
       -->
@@ -181,7 +186,9 @@
         >
 
           <img
-            src="images/portfolio/birds-02.jpg"
+            src="images/portfolio/birds/birds-02-1400.webp"
+            data-photo="images/portfolio/birds/birds-02.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Bird photograph"
             loading="lazy"
           >
@@ -209,7 +216,9 @@
         >
 
           <img
-            src="images/portfolio/mammals-01.jpg"
+            src="images/portfolio/mammals/mammals-01-1400.webp"
+            data-photo="images/portfolio/mammals/mammals-01.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Mammal photograph"
             loading="lazy"
           >
@@ -237,7 +246,9 @@
         >
 
           <img
-            src="images/portfolio/butterflies/butterflies-01.jpg"
+            src="images/portfolio/butterflies/butterflies-01-1400.webp"
+            data-photo="images/portfolio/butterflies/butterflies-01.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Butterfly photograph"
             loading="lazy"
           >
@@ -265,7 +276,9 @@
         >
 
           <img
-            src="images/portfolio/landscapes-02.jpg"
+            src="images/portfolio/landscapes/landscapes-02-1400.webp"
+            data-photo="images/portfolio/landscapes/landscapes-02.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Landscape photograph"
             loading="lazy"
           >
@@ -293,7 +306,9 @@
         >
 
           <img
-            src="images/portfolio/macro-01.jpg"
+            src="images/portfolio/macro/macro-01-1400.webp"
+            data-photo="images/portfolio/macro/macro-01.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Macro nature photograph"
             loading="lazy"
           >
@@ -321,7 +336,9 @@
         >
 
           <img
-            src="images/portfolio/night-01.jpg"
+            src="images/portfolio/night/night-01-1400.webp"
+            data-photo="images/portfolio/night/night-01.jpg"
+            data-sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 410px"
             alt="Night nature photograph"
             loading="lazy"
           >
@@ -420,7 +437,9 @@
         <div class="about-image">
 
           <img
-            src="images/about.jpg"
+            src="images/about-1400.webp"
+            data-photo="images/about.jpg"
+            data-sizes="(max-width: 760px) 90vw, 40vw"
             alt="Utsav Biswas in the field"
             loading="lazy"
           >
@@ -811,6 +830,7 @@
 
   <script src="data/photos.js"></script>
   <script src="data/activities.js"></script>
+  <script src="data/image-manifest.js"></script>
   <script src="js/main.js"></script>
 
 </body>

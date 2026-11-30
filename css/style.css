@@ -233,7 +233,7 @@ select {
   inset: 0;
 
   background-image:
-    url("../images/hero.jpg");
+    url("../images/hero-1800.webp");
 
   background-position: center;
 
@@ -360,6 +360,21 @@ select {
   font-size: 15px;
 
   line-height: 1;
+}
+
+
+/* Hero image sizes (keep in step with the preload links in index.html) */
+
+@media (max-width: 760px) {
+  .hero-image {
+    background-image: url("../images/hero-1200.webp");
+  }
+}
+
+@media (min-width: 1400px) {
+  .hero-image {
+    background-image: url("../images/hero-2800.webp");
+  }
 }
 
 
@@ -1367,6 +1382,8 @@ select {
 .featured-photo img {
 
   width: 100%;
+
+  height: auto;
 
   max-height: 78vh;
 

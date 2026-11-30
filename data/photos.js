@@ -22,7 +22,7 @@ window.photos = [
     id: "birds-01",
     file: "images/portfolio/birds/birds-01.jpg",
     category: "Birds",
-    title: "Spotted Owlet",
+    title: "Birds — selected work",
     location: "India",
     featured: true
   },
@@ -31,7 +31,7 @@ window.photos = [
     id: "birds-02",
     file: "images/portfolio/birds/birds-02.jpg",
     category: "Birds",
-    title: "Jungle Myna",
+    title: "Birds — selected work",
     location: "India",
     featured: false
   },
@@ -40,7 +40,7 @@ window.photos = [
     id: "birds-03",
     file: "images/portfolio/birds/birds-03.jpg",
     category: "Birds",
-    title: "Spotted Owlet",
+    title: "Birds — selected work",
     location: "India",
     featured: false
   },
@@ -49,7 +49,7 @@ window.photos = [
     id: "birds-04",
     file: "images/portfolio/birds/birds-04.jpeg",
     category: "Birds",
-    title: "Oriental Magpie-Robin",
+    title: "Birds — selected work",
     location: "India",
     featured: false
   },
@@ -58,7 +58,7 @@ window.photos = [
     id: "birds-05",
     file: "images/portfolio/birds/birds-05.jpeg",
     category: "Birds",
-    title: "Common Myna",
+    title: "Birds — selected work",
     location: "India",
     featured: false
   },
@@ -67,7 +67,7 @@ window.photos = [
     id: "mammals-01",
     file: "images/portfolio/mammals/mammals-01.jpg",
     category: "Mammals",
-    title: "Three-striped Palm Squirrel",
+    title: "Mammals — selected work",
     location: "India",
     featured: true
   },
@@ -76,7 +76,7 @@ window.photos = [
     id: "butterflies-01",
     file: "images/portfolio/butterflies/butterflies-01.jpg",
     category: "Butterflies",
-    title: "Common Wanderer",
+    title: "Butterflies — selected work",
     location: "India",
     featured: true
   },
@@ -85,7 +85,7 @@ window.photos = [
     id: "butterflies-02",
     file: "images/portfolio/butterflies/butterflies-02.jpg",
     category: "Butterflies",
-    title: "Three-spotted Grass Yellow",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -94,7 +94,7 @@ window.photos = [
     id: "butterflies-03",
     file: "images/portfolio/butterflies/butterflies-03.jpeg",
     category: "Butterflies",
-    title: "Grass Demon",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -103,7 +103,7 @@ window.photos = [
     id: "butterflies-04",
     file: "images/portfolio/butterflies/butterflies-04.jpeg",
     category: "Butterflies",
-    title: "Tawny Coster",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -111,7 +111,7 @@ window.photos = [
     id: "butterflies-05",
     file: "images/portfolio/butterflies/butterflies-05.jpeg",
     category: "Butterflies",
-    title: "Indian Blue Mormon",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -119,7 +119,7 @@ window.photos = [
     id: "butterflies-06",
     file: "images/portfolio/butterflies/butterflies-06.jpeg",
     category: "Butterflies",
-    title: "Dark Blue Tiger",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -127,7 +127,7 @@ window.photos = [
     id: "butterflies-07",
     file: "images/portfolio/butterflies/butterflies-07.jpeg",
     category: "Butterflies",
-    title: "Plains Cupid",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -135,7 +135,7 @@ window.photos = [
     id: "butterflies-08",
     file: "images/portfolio/butterflies/butterflies-08.jpeg",
     category: "Butterflies",
-    title: "Common Wanderer",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -143,7 +143,7 @@ window.photos = [
     id: "butterflies-09",
     file: "images/portfolio/butterflies/butterflies-09.jpeg",
     category: "Butterflies",
-    title: "Common Red Flash",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -151,7 +151,7 @@ window.photos = [
     id: "butterflies-10",
     file: "images/portfolio/butterflies/butterflies-10.jpeg",
     category: "Butterflies",
-    title: "Forget-Me-Not",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -159,7 +159,7 @@ window.photos = [
     id: "butterflies-11",
     file: "images/portfolio/butterflies/butterflies-11.jpeg",
     category: "Butterflies",
-    title: "Common Cerulean",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -167,7 +167,7 @@ window.photos = [
     id: "butterflies-12",
     file: "images/portfolio/butterflies/butterflies-12.jpeg",
     category: "Butterflies",
-    title: "Common Pierrot",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -175,7 +175,7 @@ window.photos = [
     id: "butterflies-13",
     file: "images/portfolio/butterflies/butterflies-13.jpeg",
     category: "Butterflies",
-    title: "Psyche",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -183,7 +183,7 @@ window.photos = [
     id: "butterflies-14",
     file: "images/portfolio/butterflies/butterflies-14.jpeg",
     category: "Butterflies",
-    title: "Common Wanderer",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -191,7 +191,7 @@ window.photos = [
     id: "butterflies-15",
     file: "images/portfolio/butterflies/butterflies-15.jpeg",
     category: "Butterflies",
-    title: "Apefly",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -199,7 +199,7 @@ window.photos = [
     id: "butterflies-16",
     file: "images/portfolio/butterflies/butterflies-16.jpeg",
     category: "Butterflies",
-    title: "Common Grass Yellow",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -207,7 +207,7 @@ window.photos = [
     id: "butterflies-17",
     file: "images/portfolio/butterflies/butterflies-17.jpeg",
     category: "Butterflies",
-    title: "Chestnut Bob",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -215,7 +215,7 @@ window.photos = [
     id: "butterflies-18",
     file: "images/portfolio/butterflies/butterflies-18.jpeg",
     category: "Butterflies",
-    title: "Chestnut-streaked Sailer",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -223,7 +223,7 @@ window.photos = [
     id: "butterflies-19",
     file: "images/portfolio/butterflies/butterflies-19.jpeg",
     category: "Butterflies",
-    title: "Common Pierrot",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -231,16 +231,7 @@ window.photos = [
     id: "butterflies-20",
     file: "images/portfolio/butterflies/butterflies-20.jpeg",
     category: "Butterflies",
-    title: "Plain Tiger Butterfly",
-    location: "India",
-    featured: false
-  },
-
-  {
-    id: "butterflies-21",
-    file: "images/portfolio/butterflies/butterflies-21.jpeg",
-    category: "Butterflies",
-    title: "Common Pierrot",
+    title: "Butterflies — selected work",
     location: "India",
     featured: false
   },
@@ -249,7 +240,7 @@ window.photos = [
     id: "landscapes-01",
     file: "images/portfolio/landscapes/landscapes-01.jpg",
     category: "Landscapes",
-    title: "IISc Campus, Bengaluru, India",
+    title: "Landscapes — selected work",
     location: "India",
     featured: true
   },
@@ -258,7 +249,7 @@ window.photos = [
     id: "macro-01",
     file: "images/portfolio/macro/macro-01.jpg",
     category: "Macro",
-    title: "Psyche",
+    title: "Macro — selected work",
     location: "India",
     featured: true
   },
@@ -267,7 +258,7 @@ window.photos = [
     id: "macro-02",
     file: "images/portfolio/macro/macro-02.jpg",
     category: "Macro",
-    title: "Emerald Small Carpenter",
+    title: "Macro — selected work",
     location: "India",
     featured: false
   },
@@ -276,7 +267,7 @@ window.photos = [
     id: "night-01",
     file: "images/portfolio/night/night-01.jpg",
     category: "Night",
-    title: "Mysore Slender Loris",
+    title: "Night — selected work",
     location: "India",
     featured: true
   },
@@ -285,16 +276,18 @@ window.photos = [
     id: "night-02",
     file: "images/portfolio/night/night-02.jpeg",
     category: "Night",
-    title: "Indian Scops-Owl",
+    title: "Night — selected work",
     location: "India",
     featured: false
   },
-    
+  
+  
+  
   {
     id: "landscapes-02",
     file: "images/portfolio/landscapes/landscapes-02.jpg",
     category: "Landscapes",
-    title: "Chilika Lake in Odisha, India ",
+    title: "Landscapes — selected work",
     location: "India",
     featured: false
   }
